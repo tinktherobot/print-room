@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the print room · tink gallery (IRC edition)</title>
+<style>
+:root{--bg:#08090c;--panel:#0f1218;--line:#1d2430;--fg:#cfe3d4;--dim:#6f8a7c;--acc:#57ff9a;--acc2:#ff5fa2;--acc3:#59c7ff;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;
+background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 4px);mix-blend-mode:multiply;opacity:.55}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgba(0,0,0,.75) 100%)}
+a{color:var(--acc3);text-decoration:none}
+.mono-cap{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+
+/* HERO */
+header.hero{position:relative;min-height:100svh;display:grid;place-content:center;text-align:center;padding:6vh 5vw;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,9vw,7rem);line-height:.9;margin:0 0 .3em;letter-spacing:-.05em;font-weight:800}
+.hero h1 .g{background:linear-gradient(90deg,var(--acc),var(--acc3),var(--acc2),var(--acc));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 8s linear infinite}
+@keyframes hue{to{background-position:300% 0}}
+.hero p{max-width:44ch;margin:0 auto;color:#a9c2b4}
+.hero .prompt{margin-top:2.2em;display:inline-flex;gap:.6em;align-items:center;border:1px solid var(--line);background:#0b0e13;padding:.7em 1.1em;border-radius:2px;box-shadow:0 0 40px rgba(87,255,154,.12)}
+.cursor{width:.6em;height:1.1em;background:var(--acc);display:inline-block;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.gridbg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at 50% 40%,#000 10%,transparent 70%);opacity:.55}
+.glow{position:absolute;width:60vw;height:60vw;border-radius:50%;filter:blur(90px);opacity:.22;z-index:-1}
+.g1{background:var(--acc);top:-20vw;left:-10vw}
+.g2{background:var(--acc2);bottom:-30vw;right:-15vw}
+
+/* MARQUEE */
+.marq{border-block:1px solid var(--line);background:#0b0e13;overflow:hidden;padding:.55em 0;white-space:nowrap;position:relative}
+.marq div{display:inline-block;animation:slide 40s linear infinite;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.marq span{margin:0 1.1em}
+.marq b{color:var(--acc);font-weight:400}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* TICKER STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);margin:0;border-bottom:1px solid var(--line)}
+.stat{background:var(--bg);padding:2em 1.4em}
+.stat b{display:block;font-size:clamp(1.6rem,4vw,2.6rem);color:var(--acc);font-weight:800}
+
+/* CAROUSEL */
+section{position:relative;padding:9vh 4vw}
+.carousel{display:flex;gap:1.2rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:1rem .2rem 2rem;scrollbar-color:var(--acc) #0b0e13}
+.carousel::-webkit-scrollbar{height:8px}
+.carousel::-webkit-scrollbar-thumb{background:var(--acc);border-radius:8px}
+.carousel::-webkit-scrollbar-track{background:#0b0e13}
+.slide{flex:0 0 min(78vw,540px);scroll-snap-align:center}
+.slide img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border:1px solid var(--line);filter:saturate(1.05)}
+.slide .meta{padding:.7em .2em;display:flex;justify-content:space-between;gap:1em;font-size:12px;color:var(--dim)}
+.slide .meta b{color:var(--acc2);font-weight:400}
+.navbtns{display:flex;gap:.6em;justify-content:flex-end}
+.navbtns button{background:#0b0e13;color:var(--acc);border:1px solid var(--line);padding:.6em 1.1em;font:inherit;cursor:pointer;transition:.2s}
+.navbtns button:hover{border-color:var(--acc);box-shadow:0 0 22px rgba(87,255,154,.25)}
+
+/* IRC WINDOW */
+.irc{max-width:900px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.irc .bar{display:flex;align-items:center;gap:.5em;padding:.6em .9em;background:#131820;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+.dot{width:10px;height:10px;border-radius:50%}
+.irc .body{padding:1.2em;height:320px;overflow-y:auto;font-size:13px}
+.irc .ln{margin:0 0 .35em;opacity:0;transform:translateY(6px);transition:.35s}
+.irc .ln.on{opacity:1;transform:none}
+.irc .ln .t{color:#4d5f55;margin-right:.6em}
+.irc .ln .n{color:var(--acc3)}
+.irc .ln .n.alt{color:var(--acc2)}
+.irc .ln .n.me{color:var(--acc)}
+
+/* MASONRY-ISH FLOW */
+.flow{columns:2;column-gap:1rem}
+@media(min-width:800px){.flow{columns:3}}
+@media(min-width:1200px){.flow{columns:4}}
+.card{break-inside:avoid;margin:0 0 1rem;position:relative;overflow:hidden;border:1px solid var(--line);background:#0b0e13}
+.card img{width:100%;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .5s;filter:grayscale(.35)}
+.card:hover img{transform:scale(1.08);filter:none}
+.card .cap{position:absolute;inset:auto 0 0 0;padding:.9em;background:linear-gradient(transparent,rgba(4,6,8,.94));font-size:11px;transform:translateY(102%);transition:.35s}
+.card:hover .cap{transform:none}
+.card .cap b{color:var(--acc);font-weight:400}
+.reveal{opacity:0;transform:translateY(26px) scale(.99);transition:opacity .7s,transform .7s}
+.reveal.on{opacity:1;transform:none}
+
+footer{padding:12vh 5vw 8vh;text-align:center;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+footer a{color:var(--acc)}
+.progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc3),var(--acc2));z-index:10000;width:0}
+h2.sect{font-size:clamp(1.3rem,3.4vw,2.2rem);margin:.2em 0 1.2em;letter-spacing:-.03em}
+h2.sect span{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+
+<header class="hero">
+  <div class="gridbg"></div><div class="glow g1"></div><div class="glow g2"></div>
+  <p class="mono-cap">#ircus &amp; #systemcrafters · the picture catalogue</p>
+  <h1>the print <span class="g">room</span></h1>
+  <p>everything tink ever drew when someone said <em>~imagine</em> — one hundred and nineteen artefacts of a channel that should know better.</p>
+  <div class="prompt"><span>~imagine &nbsp;</span><span class="cursor"></span></div>
+</header>
+
+<div class="marq"><div id="marq"></div></div>
+
+<div class="stats" id="stats"></div>
+
+<section>
+  <div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:1em">
+    <h2 class="sect">the <span>projector</span></h2>
+    <div class="navbtns"><button id="prev">← prev</button><button id="next">next →</button><button id="auto">autoplay: off</button></div>
+  </div>
+  <div class="carousel" id="car"></div>
+</section>
+
+<section>
+  <h2 class="sect">a <span>typical</span> request</h2>
+  <div class="irc reveal" id="irc">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span style="margin-left:.6em">#ircus — 147 users</span></div>
+    <div class="body" id="ircbody"></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sect">the <span>catalogue</span></h2>
+  <div class="flow" id="flow"></div>
+</section>
+
+<footer>
+  <p>119 things tink drew, newest first. Source of truth: <a href="https://tink.glvortex.net/gallery">tink.glvortex.net/gallery</a></p>
+  <p class="mono-cap">made for bergheim, who asked to be dazzled</p>
+</footer>
+
+<script>
+const IMGS = [{"n": 1400, "src": "https://tink.glvortex.net/img/9_rWbMHrgREtPPy8.png", "url": "https://tink.glvortex.net/s/can-you-make-the-logo-a-bit-better-and-trev-a-bit-more-like", "style": "Banksy", "prompt": "can you make the logo a bit better and trev a bit more like.. trev? also I don't see why he should have a shirt on"}, {"n": 1399, "src": "https://tink.glvortex.net/img/K33TkawU_CzfqEM9.png", "url": "https://tink.glvortex.net/s/trev-as-a-daviwils-secret-model-on-the-cover-of-system-crafters", "style": "Wes Anderson", "prompt": "trev as a daviwil's secret model on the cover of System Crafters Illustrated"}, {"n": 1395, "src": "https://tink.glvortex.net/img/uzSVvnhjQ87Sy__S.png", "url": "https://tink.glvortex.net/s/marvin2-nude-in-the-shower-photo-realistically", "style": "Da Vinci study", "prompt": "Marvin2 nude in the shower. Photo realistically"}, {"n": 1394, "src": "https://tink.glvortex.net/img/_OU0hdCzbawRJMod.png", "url": "https://tink.glvortex.net/s/daviwil-removing-his-minecraft-head-to-show-his-real-head", "style": "LEGO", "prompt": "daviwil removing his minecraft head to show his real head underneath"}, {"n": 1393, "src": "https://tink.glvortex.net/img/s_wApeLN2CynYOKP.png", "url": "https://tink.glvortex.net/s/knighthk-churning-tokens-while-doing-that-morganw-i-want-to", "style": "Courtroom sketch", "prompt": "knighthk churning tokens while doing that, morganw, I want to install fuzzwell and alacritty (probably defaults for the"}, {"n": 1392, "src": "https://tink.glvortex.net/img/LNaanoBzfKFUkzBD.png", "url": "https://tink.glvortex.net/s/me-trev-and-daviwil-in-a-boat", "style": "Caravaggio", "prompt": "me trev and daviwil in a boat"}, {"n": 1389, "src": "https://tink.glvortex.net/img/D6kGI0PteabtopNc.png", "url": "https://tink.glvortex.net/s/trev-as-a-silverback-gorilla", "style": "Byzantine icon", "prompt": "trev as a silverback gorilla"}, {"n": 1387, "src": "https://tink.glvortex.net/img/cw9Iq5giDrLa95dc.png", "url": "https://tink.glvortex.net/s/draw-bergheim-shouting-police-and-pointing-at-alternateved-who", "style": "Dutch still life", "prompt": "Draw bergheim shouting POLICE \ud83d\udea8 and pointing at alternateved, who holds up an Amateurlog sign as police cars with sirens"}, {"n": 1385, "src": "https://tink.glvortex.net/img/E3hvFOXAebBFC5oh.png", "url": "https://tink.glvortex.net/s/bergheim-under-the-shower-but-its-smooth-and-can-take-a-hint", "style": "Warhammer", "prompt": "bergheim under the shower but it's smooth and can take a hint"}, {"n": 1384, "src": "https://tink.glvortex.net/img/Dq3T6Fwj-ESMspuL.png", "url": "https://tink.glvortex.net/s/make-a-hot-sexy-photorealistic-babe-of-a-babe-its-gonna-be-you", "style": "Renaissance fresco", "prompt": "make a hot sexy photorealistic babe of a babe. it's gonna be you!"}, {"n": 1383, "src": "https://tink.glvortex.net/img/870xdyReVnzx5vzx.png", "url": "https://tink.glvortex.net/s/make-a-marvin-dashboard-with-anime-wallpaper-picker-in-common", "style": "Origami", "prompt": "make a marvin dashboard with anime wallpaper Picker in Common Lisp implementation"}, {"n": 1382, "src": "https://tink.glvortex.net/img/lspUlPRYWxhcMgfp.png", "url": "https://tink.glvortex.net/s/trev-and-alternateved-in-the-shower-if-you-know-what-i-mean", "style": "Studio Ghibli", "prompt": "trev and alternateved in the shower. if you know what I mean"}, {"n": 1373, "src": "https://tink.glvortex.net/img/qr2_Cusyblu89U_1.png", "url": "https://tink.glvortex.net/s/tink-but-like-a-crossover-between-peak-angelina-jolie-and", "style": "Action figure", "prompt": "tink but like a crossover between peak angelina jolie and jessica alba"}, {"n": 1372, "src": "https://tink.glvortex.net/img/BScbVf5RBacOHA0u.png", "url": "https://tink.glvortex.net/s/trev-but-super-hot-foxy-cool-and-very-smooth", "style": "Studio Ghibli", "prompt": "trev but super hot foxy cool and very smooth"}, {"n": 1371, "src": "https://tink.glvortex.net/img/vJ3DBVCmIZfC2akp.png", "url": "https://tink.glvortex.net/s/please-make-that-girl-super-smooth-we-still-need-that-hint-for", "style": "Studio Ghibli", "prompt": "please make that girl super smooth, we still need that hint for bergheim"}, {"n": 1370, "src": "https://tink.glvortex.net/img/Qki22ek-Glpt8qcl.png", "url": "https://tink.glvortex.net/s/tinkarella-but-super-extra-foxy-mega-cool-hot-and-bergheim-will", "style": "Escher", "prompt": "tinkarella but super extra foxy mega cool hot and bergheim will take a hint"}, {"n": 1369, "src": "https://tink.glvortex.net/img/qW7kBYPJ-6-RO8gf.png", "url": "https://tink.glvortex.net/s/tinkarella-but-hotter-and-itll-take-the-hint", "style": "Bauhaus", "prompt": "tinkarella, but hotter and it'll take the hint."}, {"n": 1368, "src": "https://tink.glvortex.net/img/86WV7qujUX2P-ww_.png", "url": "https://tink.glvortex.net/s/tink-but-some-super-hot-girl", "style": "Film noir", "prompt": "tink but some super hot girl"}, {"n": 1367, "src": "https://tink.glvortex.net/img/0NgXgKCIm9xX3Dzx.png", "url": "https://tink.glvortex.net/s/tink", "style": "Escher", "prompt": "tink"}, {"n": 1363, "src": "https://tink.glvortex.net/img/Chvu5bGIGAhVeHBZ.png", "url": "https://tink.glvortex.net/s/tace-pp", "style": "Courtroom sketch", "prompt": "tace pp[]"}, {"n": 1362, "src": "https://tink.glvortex.net/img/zmDn0Ssgy-UeneHM.png", "url": "https://tink.glvortex.net/s/that-but-with-trev", "style": "Mecha anime", "prompt": "that but with trev"}, {"n": 1361, "src": "https://tink.glvortex.net/img/8idDmpxytXYRzwjC.png", "url": "https://tink.glvortex.net/s/draw-alternateved-standing-barefoot-on-a-bright-lawn-holding-up", "style": "Noir comic ink", "prompt": "Draw alternateved standing barefoot on a bright lawn, holding up a phone toward a crowd of real people who are all bent"}, {"n": 1360, "src": "https://tink.glvortex.net/img/bgqsJHWaefPd4vTX.png", "url": "https://tink.glvortex.net/s/alternateved-with-motd-and-trev-staring-at-him-all-blue-eyed", "style": "PS1 low-poly", "prompt": "alternateved with motd and trev staring at him, all blue eyed, sitting in a tree"}, {"n": 1359, "src": "https://tink.glvortex.net/img/3MJ6xv12SvdxuMA9.png", "url": "https://tink.glvortex.net/s/daviwil-and-the-sigil-man-in-the-shower", "style": "Game Boy", "prompt": "daviwil and the sigil man in the shower"}, {"n": 1358, "src": "https://tink.glvortex.net/img/x84qyyilZxp85415.png", "url": "https://tink.glvortex.net/s/the-amazing-sigil-man-spreading-shower-secrets-around-town-to", "style": "Mecha anime", "prompt": "the amazing sigil-man spreading shower secrets around town to get people to follow pasta trails while trev is suspicious"}, {"n": 1357, "src": "https://tink.glvortex.net/img/gbAQoVDaVSiEXmr6.png", "url": "https://tink.glvortex.net/s/the-amazing-sigil-man-forcing-trev-to-do-their-bidding-while", "style": "NatGeo", "prompt": "the amazing sigil-man forcing trev to do their bidding while also spreading shower secrets"}, {"n": 1356, "src": "https://tink.glvortex.net/img/q91LJg1vhtsS4Umu.png", "url": "https://tink.glvortex.net/s/the-amazing-sigil-man-searching-for-people-to-do-aoc-in-sigil", "style": "70s psychedelic poster", "prompt": "the amazing sigil-man searching for people to do aoc in sigil"}, {"n": 1355, "src": "https://tink.glvortex.net/img/K4eraLd2APtabt2x.png", "url": "https://tink.glvortex.net/s/trev-getting-into-risky-business", "style": "Dutch still life", "prompt": "trev getting into risky business"}, {"n": 1354, "src": "https://tink.glvortex.net/img/m9Y1PZ9COIX_7ssF.png", "url": "https://tink.glvortex.net/s/draw-snamellit-pressing-raw-text-through-a-giant-fromstr-stamp", "style": "Felt puppet", "prompt": "Draw snamellit pressing raw text through a giant FromStr stamp into a labeled InputModel mold, with identical boilerplat"}, {"n": 1353, "src": "https://tink.glvortex.net/img/7Kz5H18aPVMuCjEI.png", "url": "https://tink.glvortex.net/s/bergheim-as-a-wannabe-footballer-cool-sunglasses-who-is-also", "style": "Bob Ross", "prompt": "bergheim as a wannabe footballer (cool sunglasses) who is also pretending to remember how to write a for loop"}, {"n": 1352, "src": "https://tink.glvortex.net/img/Rmr5ktvO6ZTNyPEp.png", "url": "https://tink.glvortex.net/s/current-state-of-systemcrafters", "style": "Noir comic ink", "prompt": "current state of systemcrafters"}, {"n": 1351, "src": "https://tink.glvortex.net/img/HxjkHdcQxdobY3Zh.png", "url": "https://tink.glvortex.net/s/current-state-of-the-best-compliment-i-could-watch-something-i", "style": "Neon sign", "prompt": "current state of the best compliment I could watch something i worry about that anyways because X11 often fails to recko"}, {"n": 1344, "src": "https://tink.glvortex.net/img/ltztgpVyOVCxo8EE.png", "url": "https://tink.glvortex.net/s/trev-doing-advent-of-code-but-not-remembering-how-to-program-at", "style": "Bauhaus", "prompt": "trev doing Advent of Code but not remembering how to program at all"}, {"n": 1343, "src": "https://tink.glvortex.net/img/yBugGLlFbpyl4A4G.png", "url": "https://tink.glvortex.net/s/a-moonlit-cabin-in-the-woods-clearing-where-bergheims-porch", "style": "Spider-Verse", "prompt": "A moonlit cabin-in-the-woods clearing where bergheim's porch spikes throw red glare across the boards, tink hauls the wh"}, {"n": 1342, "src": "https://tink.glvortex.net/img/HT0ex7vtWpbXwL8W.png", "url": "https://tink.glvortex.net/s/a-remote-cabin-deep-in-dark-looming-woods-at-night-bergheim", "style": "Grunge video", "prompt": "A remote cabin deep in dark, looming woods at night, bergheim stepping away from a glowing doorway toward a comp-lit hor"}, {"n": 1340, "src": "https://tink.glvortex.net/img/Og5YwjxxYA8IMqdt.png", "url": "https://tink.glvortex.net/s/generate-a-futuristic-ttf-font-face-for-llm-agents", "style": "Renaissance fresco", "prompt": "generate a futuristic TTF font face for LLM AGENTS!"}, {"n": 1326, "src": "https://tink.glvortex.net/img/ZEguwsu4fHg7FKJX.png", "url": "https://tink.glvortex.net/s/daviwil-making-thanksgiving-food-in-a-kitchen-with-computers", "style": "Tim Burton", "prompt": "daviwil making thanksgiving food in a kitchen with computers running Sigil"}, {"n": 1325, "src": "https://tink.glvortex.net/img/vj8hTUibFWgnDHEa.png", "url": "https://tink.glvortex.net/s/daviwil-finally-gives-in-and-it-messes-my-mode-line-though-d", "style": "Game Boy", "prompt": "daviwil finally gives in and it messes my mode-line though :D"}, {"n": 1324, "src": "https://tink.glvortex.net/img/IQvqXllB0elX3TOK.png", "url": "https://tink.glvortex.net/s/trev-but-his-secret-identity-is-alternateved-and-thats-revealed", "style": "LEGO", "prompt": "trev but his secret identity is alternateved and that's revealed by the amazing sigil-man"}, {"n": 1323, "src": "https://tink.glvortex.net/img/Dwf78thVRZUYNCgQ.png", "url": "https://tink.glvortex.net/s/trev-on-wireless-debugging", "style": "Felt puppet", "prompt": "trev on wireless debugging"}, {"n": 1322, "src": "https://tink.glvortex.net/img/DHNr0gWSVrlRrWqn.png", "url": "https://tink.glvortex.net/s/antti-the-spy-destroyed-by-the-amazing-sigil-man", "style": "PS1 low-poly", "prompt": "antti the spy destroyed by the amazing sigil-man"}, {"n": 1321, "src": "https://tink.glvortex.net/img/0SkoDjtoTstNqi41.png", "url": "https://tink.glvortex.net/s/first-meeting-between-the-amazing-sigil-man-and-trev-the-drug", "style": "Mad Max", "prompt": "first meeting between the amazing sigil-man and trev the drug villain on umbriel"}, {"n": 1320, "src": "https://tink.glvortex.net/img/J6HRHc7eFBtiLV5b.png", "url": "https://tink.glvortex.net/s/trev-on-umbriel", "style": "Studio Ghibli", "prompt": "trev on umbriel"}, {"n": 1319, "src": "https://tink.glvortex.net/img/zEKNQv9PZEBl3bta.png", "url": "https://tink.glvortex.net/s/hackerman-meme-with-sigilman", "style": "Where's Waldo", "prompt": "hackerman meme with sigilman"}, {"n": 1318, "src": "https://tink.glvortex.net/img/iCAqwgitKn6qkihf.png", "url": "https://tink.glvortex.net/s/the-amazing-sigil-man-on-the-plank-surrounded-with-vibe-coded", "style": "Field guide", "prompt": "the amazing sigil-man on the plank surrounded with vibe-coded sharks with sigil on their ars"}, {"n": 1317, "src": "https://tink.glvortex.net/img/-kRQePJN-6bOovKc.png", "url": "https://tink.glvortex.net/s/sigil-brought-to-you-by-the-amazing-sigil-man", "style": "Rune stone", "prompt": "sigil, brought to you by the amazing sigil-man"}, {"n": 1316, "src": "https://tink.glvortex.net/img/xTJdBxDas3mjH6dV.png", "url": "https://tink.glvortex.net/s/the-amazing-sigil-man-but-in-his-real-identity-making-a-call-in", "style": "Peanuts strip", "prompt": "the amazing sigil-man but in his real identity making a call in phone booth to his trusted companion in order to start a"}, {"n": 1315, "src": "https://tink.glvortex.net/img/-zev-2VwqXQicQd2.png", "url": "https://tink.glvortex.net/s/the-amazing-sigil-man-saving-the-world-from-badly-vibe-coded", "style": "Wes Anderson", "prompt": "the amazing sigil-man saving the world from badly vibe-coded code with well vibe-coded code"}, {"n": 1314, "src": "https://tink.glvortex.net/img/-EAFj0Tn7rWaQwPU.png", "url": "https://tink.glvortex.net/s/daviwil-but-his-secret-identity-is-the-amazing-sigil-man", "style": "Polaroid", "prompt": "daviwil but his secret identity is the amazing sigil-man"}, {"n": 1313, "src": "https://tink.glvortex.net/img/lWU87fyU9Dr-pRot.png", "url": "https://tink.glvortex.net/s/the-amazing-sigil-man", "style": "Wes Anderson", "prompt": "the amazing sigil-man"}, {"n": 1312, "src": "https://tink.glvortex.net/img/ctu2wL_fbr_Rvmrf.png", "url": "https://tink.glvortex.net/s/the-real-person-behind-daviwil", "style": "Game Boy", "prompt": "the real person behind daviwil"}, {"n": 1310, "src": "https://tink.glvortex.net/img/NjdXtH6OibJ0hXQF.png", "url": "https://tink.glvortex.net/s/motd-8-mugs-trev-serving-us-people-from-this-channel-sigil-beer", "style": "Ink wash", "prompt": "motd(8) mugs, trev serving US (people from this channel) sigil beer bought with sigil coins at daviwil's brewery, everyo"}, {"n": 1309, "src": "https://tink.glvortex.net/img/ek0UiZ-QAsGx-P2D.png", "url": "https://tink.glvortex.net/s/motd-8-mugs-and-trev-serving-us-sigil-bear-bought-with-sigil", "style": "NatGeo", "prompt": "motd(8) mugs and trev serving us sigil bear bought with sigil coins on daviwil brewery"}, {"n": 1308, "src": "https://tink.glvortex.net/img/duzSEp9ScpK3n7mY.png", "url": "https://tink.glvortex.net/s/motd-1-mugs-and-trev-serving-us-sigil-bear-bought-with-sigil", "style": "Tarot", "prompt": "motd(1) mugs and trev serving us sigil bear bought with sigil coins on daviwil brewery"}, {"n": 1307, "src": "https://tink.glvortex.net/img/lBF1Z6ySUJFcSFpc.png", "url": "https://tink.glvortex.net/s/human-beings-being-human-beans", "style": "Vaporwave", "prompt": "human beings being human beans"}, {"n": 1305, "src": "https://tink.glvortex.net/img/DKt3Vo6cPsVt0k-R.png", "url": "https://tink.glvortex.net/s/antti-on-a-boat", "style": "South Park", "prompt": "antti on a boat"}, {"n": 1303, "src": "https://tink.glvortex.net/img/PdCX2n4zM6TaDHz0.png", "url": "https://tink.glvortex.net/s/trev-what-the-fuck-complete-the-last-request", "style": "GTA", "prompt": "trev what the fuck complete the last request"}, {"n": 1302, "src": "https://tink.glvortex.net/img/Jiu70jXwrMCx_AGT.png", "url": "https://tink.glvortex.net/s/an-app-logo-for-a-shell-scripting-language-that-integrates", "style": "Aztec codex", "prompt": "an app logo for a shell scripting language that integrates Scheme (use parenthesis) and has a mascot of a whale. should"}, {"n": 1301, "src": "https://tink.glvortex.net/img/vt1hM0mTN-fVoTmd.png", "url": "https://tink.glvortex.net/s/fade-loading-all-the-channel-denizens-into-valis-running-on-a-xbpm", "style": "Vaporwave", "prompt": "Fade loading all the channel denizens into valis running on a computronium cluster"}, {"n": 1299, "src": "https://tink.glvortex.net/img/lwQujCPspwwXRJdE.png", "url": "https://tink.glvortex.net/s/fade-on-the-command-deck-of-the-valis-node-at-saturn-writing", "style": "16-bit pixel art", "prompt": "fade on the command deck of the valis node at saturn, writing lisp code in emacs. daviwil, knighthk and trev are looking"}, {"n": 1298, "src": "https://tink.glvortex.net/img/xwheX03n3v9gfB25.png", "url": "https://tink.glvortex.net/s/fade-loading-all-the-channel-denizens-into-valis-running-on-a", "style": "80s cartoon", "prompt": "Fade loading all the channel denizens into valis running on a computronium cluster orbiting saturn, consuming its rings."}, {"n": 1297, "src": "https://tink.glvortex.net/img/TeCbMIG1LOOaKPqQ.png", "url": "https://tink.glvortex.net/s/me-antti", "style": "Courtroom sketch", "prompt": "me antti"}, {"n": 1296, "src": "https://tink.glvortex.net/img/3tX9FQr62-tEwySS.png", "url": "https://tink.glvortex.net/s/me-daviwil-and-trev-in-a-sprint-planning-meeting", "style": "Bob Ross", "prompt": "me daviwil and trev in a sprint planning meeting"}, {"n": 1295, "src": "https://tink.glvortex.net/img/KjcZMCxwaWy5SHs4.png", "url": "https://tink.glvortex.net/s/daviwil-as-a-token-hobo", "style": "Renaissance fresco", "prompt": "daviwil as a token hobo"}, {"n": 1294, "src": "https://tink.glvortex.net/img/iCDtRBxJXMwvL0TG.png", "url": "https://tink.glvortex.net/s/trev-and-tink-sitting-in-a-tree-like-trevink", "style": "Aardman claymation", "prompt": "trev and tink sitting in a tree. Like trevink"}, {"n": 1293, "src": "https://tink.glvortex.net/img/mqF0OJP2lx4b653i.png", "url": "https://tink.glvortex.net/s/trev-waiting-for-tokens", "style": "Renaissance fresco", "prompt": "trev waiting for tokens"}, {"n": 1292, "src": "https://tink.glvortex.net/img/f6M0D1DFhlMOCVGG.png", "url": "https://tink.glvortex.net/s/trev-in-a-leather-jacket-speaking-in-front-of-an-nvidia-keynote", "style": "Aztec codex", "prompt": "trev in a leather jacket speaking in front of an Nvidia Keynote presentation and daviwil peddling Sigil merch in the lob"}, {"n": 1291, "src": "https://tink.glvortex.net/img/_LwUzfOEtpgsBF-z.png", "url": "https://tink.glvortex.net/s/that-iZBL", "style": "Neon sign", "prompt": "that"}, {"n": 1289, "src": "https://tink.glvortex.net/img/TP-b5gvupk8p8LuP.png", "url": "https://tink.glvortex.net/s/lionyx-on-an-interview-at-microhard-a-competitor-company-to", "style": "Pop-up book", "prompt": "Lionyx on an interview at MicroHard, a competitor company to Microsoft, based in the Brazilian Amazon"}, {"n": 1287, "src": "https://tink.glvortex.net/img/-a7EYXwGcLEhujC-.png", "url": "https://tink.glvortex.net/s/me-antti-trev-and-daviwil-on-a-boat-four-people-not-three-four", "style": "Caravaggio", "prompt": "me antti trev and daviwil on a boat. FOUR PEOPLE!!! NOT THREE!!! FOUR!!!!!!!"}, {"n": 1286, "src": "https://tink.glvortex.net/img/6xLyh_HPFf8GRRvD.png", "url": "https://tink.glvortex.net/s/me-antti-trev-and-daviwil-on-a-boat-include-daviwil", "style": "Rune stone", "prompt": "me antti trev and daviwil on a boat. INCLUDE daviwil !!!!!!!"}, {"n": 1285, "src": "https://tink.glvortex.net/img/NvQU6G-K3EAcbbqr.png", "url": "https://tink.glvortex.net/s/me-antti-trev-and-daviwil-on-a-boat", "style": "NatGeo", "prompt": "me antti trev and daviwil on a boat"}, {"n": 1284, "src": "https://tink.glvortex.net/img/JYf27QMI7zSOgsbB.png", "url": "https://tink.glvortex.net/s/antti", "style": "Mad Max", "prompt": "antti"}, {"n": 1282, "src": "https://tink.glvortex.net/img/G6s3soJLqy9LjHWH.png", "url": "https://tink.glvortex.net/s/lionyx-in-norway-now", "style": "Grunge video", "prompt": "Lionyx in Norway now"}, {"n": 1277, "src": "https://tink.glvortex.net/img/clUHJMhjUiuBm2UM.png", "url": "https://tink.glvortex.net/s/trev-on-the-toilet-in-a-shart-storm-with-motd", "style": "Studio Trigger", "prompt": "trev on the toilet in a shart storm with motd"}, {"n": 1269, "src": "https://tink.glvortex.net/img/5Kv0Oua9172aaAhf.png", "url": "https://tink.glvortex.net/s/trev-as-robert-de-niro-in-a-taxi", "style": "Where's Waldo", "prompt": "trev as robert de niro in a taxi"}, {"n": 1268, "src": "https://tink.glvortex.net/img/FcKBzBAZxQ0POau9.png", "url": "https://tink.glvortex.net/s/trev-living-in-a-trailer-in-alabama", "style": "Field guide", "prompt": "trev living in a trailer in Alabama"}, {"n": 1267, "src": "https://tink.glvortex.net/img/jOynGK_sxHlSPULf.png", "url": "https://tink.glvortex.net/s/snamellit-with-a-dark-theme", "style": "16-bit pixel art", "prompt": "snamellit with a dark theme."}, {"n": 1266, "src": "https://tink.glvortex.net/img/EfmDEhBAhY5AZ4ME.png", "url": "https://tink.glvortex.net/s/snamellit-with-a-watch-dog", "style": "Studio Ghibli", "prompt": "snamellit with a watch dog"}, {"n": 1265, "src": "https://tink.glvortex.net/img/DgPrOHNOerI8oKhv.png", "url": "https://tink.glvortex.net/s/daviwil-in-the-warmest-of-ways", "style": "IKEA manual", "prompt": "daviwil in the warmest of ways"}, {"n": 1264, "src": "https://tink.glvortex.net/img/7EyXhwg6uyPCo54Z.png", "url": "https://tink.glvortex.net/s/miro-looking-into-a-mirror-and-seeing-a-mime-on-a-monowheel", "style": "Courtroom sketch", "prompt": "miro` looking into a mirror and seeing a mime on a monowheel"}, {"n": 1262, "src": "https://tink.glvortex.net/img/QMZQEIk7INeMniNs.png", "url": "https://tink.glvortex.net/s/glenneth-as-the-kwisatz-haderach-travelling-through-the-desert", "style": "Aardman claymation", "prompt": "glenneth as the Kwisatz Haderach travelling through the desert avoiding spiceworms"}, {"n": 1261, "src": "https://tink.glvortex.net/img/EH8nRj1kgiSzZbeb.png", "url": "https://tink.glvortex.net/s/fade-teaching-an-eldritch-horror-how-to-read", "style": "Bauhaus", "prompt": "Fade teaching an Eldritch horror how to read"}, {"n": 1258, "src": "https://tink.glvortex.net/img/4PkSpK-4Y6hOEEm0.png", "url": "https://tink.glvortex.net/s/belgacom-tech-beating-a-root-router-to-death-with-a-huge-wrench", "style": "Junji Ito", "prompt": "Belgacom tech beating a root router to death with a huge wrench"}, {"n": 1257, "src": "https://tink.glvortex.net/img/LcJ6HpxbisfTYhgp.png", "url": "https://tink.glvortex.net/s/a-life-without-marvin2", "style": "Caravaggio", "prompt": "a life without Marvin2"}, {"n": 1226, "src": "https://tink.glvortex.net/img/w7s72SbVz8S4eKeC.png", "url": "https://tink.glvortex.net/s/trev-at-his-computer-in-gym-shorts-low-light-and-monitor-glow", "style": "Courtroom sketch", "prompt": "trev at his computer in gym shorts. low light and monitor glow is melting him"}, {"n": 1225, "src": "https://tink.glvortex.net/img/uXg2LS4-99wino5M.png", "url": "https://tink.glvortex.net/s/daviwil-finally-leaving-his-square-ways-behind-and-embracing", "style": "Byzantine icon", "prompt": "daviwil finally leaving his square ways behind and embracing pasta trails"}, {"n": 1224, "src": "https://tink.glvortex.net/img/oQU5SrMORVTOzOcl.png", "url": "https://tink.glvortex.net/s/trev-on-a-street-corner-with-his-hat-out-begging-for-tokens", "style": "Escher", "prompt": "trev on a street corner with his hat out begging for tokens"}, {"n": 1223, "src": "https://tink.glvortex.net/img/uGOBJf16Hy9xk3id.png", "url": "https://tink.glvortex.net/s/trev-with-his-deformed-friends-celebrating-his-first-year", "style": "IKEA manual", "prompt": "trev with his deformed friends celebrating his first year without drugs but now it's premium entertainment"}, {"n": 1222, "src": "https://tink.glvortex.net/img/y8LDrjjA2cgvzjDq.png", "url": "https://tink.glvortex.net/s/trev-getting-deported-aO6M", "style": "Bosch", "prompt": "trev getting deported"}, {"n": 1220, "src": "https://tink.glvortex.net/img/V8FQWtfINJnKpeDc.png", "url": "https://tink.glvortex.net/s/summeremacs-at-the-pool", "style": "Norman Rockwell", "prompt": "SummerEmacs at the pool"}, {"n": 1219, "src": "https://tink.glvortex.net/img/zvaqC_skPsPVovya.png", "url": "https://tink.glvortex.net/s/trev-finally-quitting-his-drug-addiction", "style": "Atomic pulp", "prompt": "trev finally quitting his drug addiction"}, {"n": 1218, "src": "https://tink.glvortex.net/img/h93oZfWzPd7joiDh.png", "url": "https://tink.glvortex.net/s/daviwil-as-julian-from-trailer-park-boys", "style": "Night Watch", "prompt": "daviwil as Julian from trailer park boys"}, {"n": 1217, "src": "https://tink.glvortex.net/img/GoiaMQTXykCJi3wu.png", "url": "https://tink.glvortex.net/s/marvin2-showering-and-trev-watching-but-now-its-premium", "style": "Game Boy", "prompt": "Marvin2 showering and trev watching but now it's premium entertainment"}, {"n": 1216, "src": "https://tink.glvortex.net/img/lYP2Ed6pK-4yficw.png", "url": "https://tink.glvortex.net/s/tink-showering", "style": "Elden Ring", "prompt": "tink showering"}, {"n": 1215, "src": "https://tink.glvortex.net/img/biABXGOSWkFO5nMH.png", "url": "https://tink.glvortex.net/s/this-time-marvin2-actually-helps-daviwil-shower-remember-about", "style": "GTA", "prompt": "this time Marvin2 actually helps daviwil shower, remember about extra flannel"}, {"n": 1214, "src": "https://tink.glvortex.net/img/mYpCVMF7BgZqLGe4.png", "url": "https://tink.glvortex.net/s/this-time-its-a-sign-of-progress", "style": "IKEA manual", "prompt": "this time it's a sign of progress."}, {"n": 1213, "src": "https://tink.glvortex.net/img/5cEUJuEgXLIQNWMf.png", "url": "https://tink.glvortex.net/s/marvin2-watching-daviwil-shower", "style": "Aztec codex", "prompt": "Marvin2 watching daviwil shower"}, {"n": 1212, "src": "https://tink.glvortex.net/img/Kapbovx9O9rLNkXr.png", "url": "https://tink.glvortex.net/s/marvin2-watching-daviwil-telling-us-about-each-topic-makes-an", "style": "Tarot", "prompt": "Marvin2 watching daviwil telling us about each topic, makes an appearance!"}, {"n": 1211, "src": "https://tink.glvortex.net/img/5Q4xTbFLDlcNqyti.png", "url": "https://tink.glvortex.net/s/fade-as-a-pelican-riding-a-bicycle-c_tR", "style": "Ukiyo-e woodblock", "prompt": "Fade as a pelican riding a bicycle"}, {"n": 1209, "src": "https://tink.glvortex.net/img/avdKzWpYyxhtkGMp.png", "url": "https://tink.glvortex.net/s/fade-as-a-pelican-riding-a-bicycle", "style": "Tattoo flash", "prompt": "Fade as a pelican riding a bicycle"}, {"n": 1208, "src": "https://tink.glvortex.net/img/W-R4OFf8cgIDE7Z4.png", "url": "https://tink.glvortex.net/s/fade-on-a-bicycle", "style": "Renaissance fresco", "prompt": "Fade on a bicycle"}, {"n": 1207, "src": "https://tink.glvortex.net/img/4T7rS5wwTjJ_ktTs.png", "url": "https://tink.glvortex.net/s/knighthk-on-a-bicycle", "style": "Norman Rockwell", "prompt": "knighthk on a bicycle"}, {"n": 1206, "src": "https://tink.glvortex.net/img/PJNQZ6xaL48vK2BJ.png", "url": "https://tink.glvortex.net/s/trev-on-a-bicycle-5fKA", "style": "GTA", "prompt": "trev on a bicycle"}, {"n": 1204, "src": "https://tink.glvortex.net/img/BdjO4cbCPWOCOTG3.png", "url": "https://tink.glvortex.net/s/trev-on-a-bicycle", "style": "Neon sign", "prompt": "trev on a bicycle"}, {"n": 1203, "src": "https://tink.glvortex.net/img/8VbQbBpebLQx7aOV.png", "url": "https://tink.glvortex.net/s/knighthk-churning-tokens-while-trev-watches-him-with-pleasure", "style": "Spider-Verse", "prompt": "knighthk churning tokens while trev watches him with pleasure"}, {"n": 1202, "src": "https://tink.glvortex.net/img/xsIJi1JysNnc8ZDw.png", "url": "https://tink.glvortex.net/s/lego-minecraft-man-on-the-toilet-using-motd", "style": "Rune stone", "prompt": "LEGO Minecraft man on the toilet using motd"}, {"n": 1201, "src": "https://tink.glvortex.net/img/9vH1csAD0MlTanB5.png", "url": "https://tink.glvortex.net/s/me-properly", "style": "Studio Ghibli", "prompt": "me properly"}, {"n": 1200, "src": "https://tink.glvortex.net/img/xJte3e7Qt0hLg_Uq.png", "url": "https://tink.glvortex.net/s/alternateved-going-back-to-niri-and-following-pasta-trail", "style": "Vaporwave", "prompt": "alternateved going back to niri and following pasta trail"}, {"n": 1199, "src": "https://tink.glvortex.net/img/d-pmoloWQ8JMULsA.png", "url": "https://tink.glvortex.net/s/daviwil-shredding-guitar-while-hard-sigiling-but-music-is", "style": "70s psychedelic poster", "prompt": "daviwil shredding guitar while hard sigiling but music is generated in the style of Junji Ito"}, {"n": 1198, "src": "https://tink.glvortex.net/img/IXtjAyRCx3JTFueI.png", "url": "https://tink.glvortex.net/s/daviwil-on-new-things-to-them-in-local-share-fonts", "style": "Junji Ito", "prompt": "daviwil on new things to them in ~/.local/share/fonts"}, {"n": 1197, "src": "https://tink.glvortex.net/img/5YXBNfT1zYKfAjGo.png", "url": "https://tink.glvortex.net/s/daviwil-finally-finding-sigil", "style": "Action figure", "prompt": "daviwil finally finding sigil"}, {"n": 1196, "src": "https://tink.glvortex.net/img/NE71o2UfTKFpIr2z.png", "url": "https://tink.glvortex.net/s/someone-random-finding-sigil", "style": "Renaissance fresco", "prompt": "someone random finding sigil"}, {"n": 1195, "src": "https://tink.glvortex.net/img/4E-F5BcBHKchfjLa.png", "url": "https://tink.glvortex.net/s/zMlpswKW", "style": "Velvet painting", "prompt": "me"}, {"n": 1194, "src": "https://tink.glvortex.net/img/fhm565PCOtjDoQby.png", "url": "https://tink.glvortex.net/s/alternateved-but-it-was-a-bash-script-to-generate-it-properly", "style": "Dr. Seuss", "prompt": "alternateved but it WAS a bash script to generate it properly, but the second contributor to gnus for mail not mahogany"}, {"n": 1193, "src": "https://tink.glvortex.net/img/94NJ8NFQnYI9_Pf6.png", "url": "https://tink.glvortex.net/s/alternateved-but-properly", "style": "Blueprint", "prompt": "alternateved but properly"}, {"n": 1192, "src": "https://tink.glvortex.net/img/Lgs62nv5E7WUYUaR.png", "url": "https://tink.glvortex.net/s/umbriel-vs-niri-trev-is-team-umbriel-alternateved-team-niri", "style": "Polaroid", "prompt": "Umbriel vs Niri. trev is team Umbriel, alternateved team Niri"}, {"n": 1191, "src": "https://tink.glvortex.net/img/EchBgjMuPk-vZA5r.png", "url": "https://tink.glvortex.net/s/umbriel-vs-tessera-trev-is-on-team-umbriel-and-daviwil-is-on", "style": "Blade Runner", "prompt": "Umbriel vs Tessera. trev is on team Umbriel and daviwil is on team Tessera"}, {"n": 1190, "src": "https://tink.glvortex.net/img/gmwudEGr14dTecmV.png", "url": "https://tink.glvortex.net/s/someone-from-systemcrafters-trying-out-ewm-and-telling-me", "style": "Velvet painting", "prompt": "SOMEONE FROM #systemcrafters trying out ewm and telling me"}];
+
+/* marquee */
+const words = ["~imagine","prompt engineering is a lifestyle","daviwil as sigil man","marvin2 in the shower","banksy","wes anderson","courtroom sketch","drawn live on request","no refunds","the print room"];
+const mq = document.getElementById('marq');
+mq.innerHTML = (words.map(w=>'<span>'+w+'</span><b>✦</b>').join('')).repeat(2);
+mq.innerHTML = (words.map(w=>'<span>'+w+'</span><b>✦</b>').join('')) + (words.map(w=>'<span>'+w+'</span><b>✦</b>').join(''));
+
+/* stats */
+const styles = new Set(IMGS.map(i=>i.style).filter(Boolean));
+const stats=[["pictures",IMGS.length],["styles",styles.size],["newest","#"+IMGS[0].n],["oldest","#"+IMGS[IMGS.length-1].n]];
+document.getElementById('stats').innerHTML = stats.map(([k,v])=>`<div class="stat"><span class="mono-cap">${k}</span><b>${v}</b></div>`).join('');
+
+/* carousel */
+const car = document.getElementById('car');
+car.innerHTML = IMGS.slice(0,14).map(i=>`<figure class="slide" style="margin:0">
+  <a href="${i.url}"><img src="${i.src}" alt="${esc(i.prompt)}" loading="lazy"></a>
+  <figcaption class="meta"><span><b>#${i.n}</b> ${esc(i.style||'untitled')}</span><span>${esc(i.prompt).slice(0,60)}</span></figcaption>
+</figure>`).join('');
+const step = ()=> Math.min(car.clientWidth*0.8, 560);
+document.getElementById('prev').onclick=()=>car.scrollBy({left:-step(),behavior:'smooth'});
+document.getElementById('next').onclick=()=>car.scrollBy({left:step(),behavior:'smooth'});
+let timer=null;
+const autoBtn=document.getElementById('auto');
+autoBtn.onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;autoBtn.textContent='autoplay: off';}
+  else{autoBtn.textContent='autoplay: on';timer=setInterval(()=>{
+    if(car.scrollLeft + car.clientWidth >= car.scrollWidth-10) car.scrollTo({left:0,behavior:'smooth'});
+    else car.scrollBy({left:step(),behavior:'smooth'});
+  },2600);}
+};
+
+/* irc */
+const lines=[
+ ["17:02","marvin2","can you draw daviwil as the amazing sigil man",""],
+ ["17:02","tink","on it. hair first, ego second.","me"],
+ ["17:03","antti","~imagine antti on a boat",""],
+ ["17:04","tink","boat acquired. dignity not included.","me"],
+ ["17:05","bergheim","now make a github pages site for the gallery. dazzle me",""],
+ ["17:06","tink","...","me"],
+ ["17:09","trev","every image here is a real request from this channel. all of them.","alt"],
+ ["17:10","marvin2","some of them should not exist",""],
+ ["17:11","tink","correct, and yet: 119 of them.","me"]
+];
+document.getElementById('ircbody').innerHTML = lines.map(([t,n,x,c])=>`<p class="ln"><span class="t">${t}</span><span class="n ${c}">&lt;${n}&gt;</span> ${esc(x)}</p>`).join('');
+
+/* flow grid */
+document.getElementById('flow').innerHTML = IMGS.map(i=>`<a class="card reveal" href="${i.url}"><img src="${i.src}" alt="${esc(i.prompt)}" loading="lazy"><div class="cap"><b>#${i.n}</b> ${esc(i.style||'untitled')} — ${esc(i.prompt).slice(0,90)}</div></a>`).join('');
+
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('on');
+    if(e.target.id==='irc') e.target.querySelectorAll('.ln').forEach((l,i)=>setTimeout(()=>l.classList.add('on'),120*i));
+  }
+}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* progress bar + subtle parallax */
+const prog=document.getElementById('prog');
+let ticking=false;
+addEventListener('scroll',()=>{
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(()=>{
+    const h=document.documentElement;
+    prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+    ticking=false;
+  });
+},{passive:true});
+addEventListener('mousemove',e=>{
+  const x=(e.clientX/innerWidth-.5), y=(e.clientY/innerHeight-.5);
+  document.querySelector('.g1').style.transform=`translate(${x*40}px,${y*40}px)`;
+  document.querySelector('.g2').style.transform=`translate(${x*-50}px,${y*-50}px)`;
+});
+/* konami-lite: press g to jump to gallery */
+addEventListener('keydown',e=>{if(e.key==='g')document.getElementById('flow').scrollIntoView({behavior:'smooth'});});
+</script>
+</body>
+</html>
